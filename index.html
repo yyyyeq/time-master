@@ -413,18 +413,6 @@
     .hidden {
       display: none !important;
     }
-
-    .config-warning {
-      background: rgba(69, 10, 10, 0.88);
-      border: 2px solid var(--gold);
-      padding: 14px 20px;
-      border-radius: 14px;
-      max-width: 580px;
-      margin-top: 22px;
-      font-size: 0.96rem;
-      line-height: 1.6;
-      color: var(--gold-light);
-    }
   </style>
 </head>
 <body>
@@ -453,10 +441,6 @@
           <button class="seat-btn" onclick="enterPad(5)">第 5 桌</button>
           <button class="seat-btn" onclick="enterPad(6)">第 6 桌</button>
         </div>
-      </div>
-
-      <div id="config-warning" class="config-warning hidden">
-        尚未填入 <code>SUPABASE_URL</code>！請編輯 <code>index.html</code>，把程式碼裡的 <code>https://YOUR_PROJECT_ID.supabase.co</code> 換成您 Supabase 專案的 <b>Project URL</b> 後存檔即可。
       </div>
     </div>
 
@@ -531,9 +515,9 @@
 
   <script>
     // =====================================================================
-    // 【請填入您的 Project URL】位置：Supabase 後台 → Project Settings → Data API
+    // Supabase 連線設定（已填入您的 Project URL 與 Publishable Key）
     // =====================================================================
-    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_URL = 'https://wbjrgbtqmeftarlfkehd.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_SorLpVpql2DaP7JdZ6bPNQ_OVHMSw5Y';
     const CHANNEL_NAME = 'good-luck-seconds-2027';
     // =====================================================================
@@ -547,7 +531,7 @@
 
     const players = {};
     for (let i = 1; i <= 6; i++) {
-      players[i] = { state: 'idle', startMs: 0, elapsedMs: 0 };
+      players[i] = { state: 'idle', startMs: 0, elapsedMs: 0, joined: false };
     }
 
     // ---------- 喜氣金色彩帶特效 ----------
@@ -622,17 +606,7 @@
     }
 
     // ---------- Supabase 即時連線 ----------
-    function isConfigured() {
-      return SUPABASE_URL.startsWith('https://') &&
-             !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
-             SUPABASE_ANON_KEY.length > 10;
-    }
-
     function initSupabase(onConnected) {
-      if (!isConfigured()) {
-        document.getElementById('config-warning').classList.remove('hidden');
-        return false;
-      }
       if (!sbClient) {
         sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
@@ -651,7 +625,6 @@
           const online = status === 'SUBSCRIBED';
           if (onConnected) onConnected(online);
         });
-      return true;
     }
 
     function showSeatPicker() {
@@ -660,10 +633,10 @@
 
     // ---------- 大螢幕主控台 ----------
     function enterHost() {
-      if (!initSupabase((online) => {
+      initSupabase((online) => {
         document.getElementById('host-dot').classList.toggle('online', online);
         document.getElementById('host-status').textContent = online ? '雲端已連線' : '連線異常';
-      })) return;
+      });
 
       document.getElementById('view-lobby').classList.add('hidden');
       document.getElementById('view-host').classList.remove('hidden');
@@ -691,12 +664,14 @@
       const p = players[data.seat];
       if (!p) return;
       if (data.action === 'join') {
-        if (p.state === 'idle') p.joined = true;
+        p.joined = true;
       } else if (data.action === 'start') {
+        p.joined = true;
         p.state = 'running';
         p.startMs = Date.now();
         p.elapsedMs = 0;
       } else if (data.action === 'stop') {
+        p.joined = true;
         p.state = 'stopped';
         p.elapsedMs = data.elapsedMs;
         const allDone = Object.values(players).every((pl) => pl.state === 'stopped');
@@ -782,7 +757,7 @@
     // ---------- 手機代表端 ----------
     function enterPad(seat) {
       mySeat = seat;
-      if (!initSupabase((online) => {
+      initSupabase((online) => {
         document.getElementById('pad-dot').classList.toggle('online', online);
         document.getElementById('pad-status').textContent = online ? '已連線' : '連線異常';
         if (online && channel) {
@@ -792,7 +767,7 @@
             payload: { seat: mySeat, action: 'join' }
           });
         }
-      })) return;
+      });
 
       document.getElementById('view-lobby').classList.add('hidden');
       document.getElementById('view-pad').classList.remove('hidden');
@@ -827,10 +802,6 @@
           payload: { seat: mySeat, action: 'stop', elapsedMs }
         });
       }
-    }
-
-    if (!isConfigured()) {
-      document.getElementById('config-warning').classList.remove('hidden');
     }
   </script>
 </body>
