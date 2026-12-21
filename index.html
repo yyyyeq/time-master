@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>好運秒秒來｜2027 尾牙</title>
+  <title>好運秒秒來｜2027 尾牙晚宴</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,6 +72,13 @@
       justify-content: center;
       z-index: 150;
       flex-direction: column;
+    }
+    .countdown-sub {
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 700;
     }
     .countdown-num {
       font-family: "Cinzel", "Noto Serif TC", serif;
@@ -446,6 +453,7 @@
 
   <!-- 3-2-1-GO 同步倒數 -->
   <div id="countdown-overlay" class="countdown-overlay hidden">
+    <div id="countdown-sub" class="countdown-sub">準備同步起跑</div>
     <div id="countdown-num" class="countdown-num">3</div>
   </div>
 
@@ -465,6 +473,7 @@
         <div style="color: var(--gold-1); font-weight: 700; letter-spacing: 0.08em;">輸入暱稱與桌次</div>
         <input id="player-name-input" class="text-input" type="text" maxlength="12" placeholder="例如：小雅" />
         <select id="player-table-select" class="select-input">
+          <option value="" selected disabled>-- 請選擇您的桌次 --</option>
           <option value="1">第 1 桌</option>
           <option value="2">第 2 桌</option>
           <option value="3">第 3 桌</option>
@@ -583,6 +592,7 @@
     let sbClient = null;
     let channel = null;
     let isHost = false;
+    let countdownTimer = null;
 
     // 遊戲狀態
     let gameMode = 'personal'; // personal | warmup
@@ -653,7 +663,7 @@
       channel
         .on('broadcast', { event: 'join' }, ({ payload }) => onPlayerJoin(payload))
         .on('broadcast', { event: 'lock' }, ({ payload }) => onPlayerLock(payload))
-        .on('broadcast', { event: 'countdown' }, ({ payload }) => runCountdown(payload.target))
+        .on('broadcast', { event: 'countdown' }, ({ payload }) => runCountdown(payload.target, payload.startAt))
         .on('broadcast', { event: 'reveal' }, ({ payload }) => onReveal(payload))
         .on('broadcast', { event: 'next_round' }, ({ payload }) => onNextRound(payload))
         .on('broadcast', { event: 'reset_all' }, () => onResetAll())
@@ -690,7 +700,9 @@
       const target = parseFloat(document.getElementById('target-sec').value) || 10;
       roundTarget = target;
       Object.values(players).forEach((p) => { p.locked = false; p.roundMs = 0; p.roundScore = 0; p.roundDiff = 0; });
-      channel.send({ type: 'broadcast', event: 'countdown', payload: { target } });
+      // 約定未來 1.5 秒後一起開始倒數，抵消網路傳遞延遲
+      const startAt = Date.now() + 1500;
+      channel.send({ type: 'broadcast', event: 'countdown', payload: { target, startAt } });
     }
 
     function hostRevealRound() {
@@ -736,28 +748,51 @@
       if (isHost) renderHost();
     }
 
-    function runCountdown(target) {
+    // 同步時間點倒數：所有裝置都對準 startAt 時間戳
+    function runCountdown(target, startAt) {
+      if (countdownTimer) clearInterval(countdownTimer);
       roundTarget = target;
       phase = 'countdown';
       if (isHost) renderHost();
 
       const overlay = document.getElementById('countdown-overlay');
       const numEl = document.getElementById('countdown-num');
+      const subEl = document.getElementById('countdown-sub');
       overlay.classList.remove('hidden');
 
-      const steps = ['3', '2', '1', 'GO!'];
-      let idx = 0;
-      numEl.textContent = steps[idx];
+      const stepMs = 900;
+      const syncStart = startAt || Date.now();
+      let lastLabel = '';
 
-      const timer = setInterval(() => {
-        idx++;
+      const updateStep = () => {
+        const diff = Date.now() - syncStart;
+        if (diff < 0) {
+          subEl.textContent = '全場同步對時中...';
+          if (lastLabel !== 'READY') {
+            lastLabel = 'READY';
+            numEl.textContent = 'READY';
+            numEl.style.fontSize = 'clamp(3.2rem, 12vw, 7rem)';
+          }
+          return;
+        }
+
+        numEl.style.fontSize = 'clamp(6rem, 22vw, 15rem)';
+        subEl.textContent = `目標 ${target} 秒`;
+
+        const idx = Math.floor(diff / stepMs);
+        const steps = ['3', '2', '1', 'GO!'];
         if (idx < steps.length) {
-          numEl.textContent = steps[idx];
-          numEl.style.animation = 'none';
-          numEl.offsetHeight;
-          numEl.style.animation = 'popIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+          const label = steps[idx];
+          if (label !== lastLabel) {
+            lastLabel = label;
+            numEl.textContent = label;
+            numEl.style.animation = 'none';
+            numEl.offsetHeight;
+            numEl.style.animation = 'popIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+          }
         } else {
-          clearInterval(timer);
+          clearInterval(countdownTimer);
+          countdownTimer = null;
           overlay.classList.add('hidden');
           phase = 'running';
           if (isHost) renderHost();
@@ -771,7 +806,10 @@
             document.getElementById('pad-score-box').classList.add('hidden');
           }
         }
-      }, 900);
+      };
+
+      updateStep();
+      countdownTimer = setInterval(updateStep, 40);
     }
 
     function onReveal(payload) {
@@ -789,6 +827,8 @@
     }
 
     function onNextRound(data) {
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      document.getElementById('countdown-overlay').classList.add('hidden');
       roundNum = data.roundNum;
       phase = 'lobby';
       Object.values(players).forEach((p) => { p.locked = false; p.roundMs = 0; p.roundScore = 0; p.roundDiff = 0; });
@@ -803,6 +843,8 @@
     }
 
     function onResetAll() {
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      document.getElementById('countdown-overlay').classList.add('hidden');
       roundNum = 1;
       phase = 'lobby';
       Object.values(players).forEach((p) => { p.totalScore = 0; p.locked = false; p.roundMs = 0; p.roundScore = 0; p.roundDiff = 0; });
@@ -833,7 +875,7 @@
 
       if (phase !== 'revealed') {
         tabs.classList.add('hidden');
-        title.textContent = phase === 'running' ? ` blind 進行中（已鎖定 ${lockedCount} / ${list.length} 人）` : '已加入大廳的玩家';
+        title.textContent = phase === 'running' ? `盲測進行中（已鎖定 ${lockedCount} / ${list.length} 人）` : '已加入大廳的玩家';
         if (list.length === 0) {
           body.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:28px 0;">點擊右上角「顯示 QR Code」讓全場掃碼加入！</div>`;
         } else {
@@ -890,9 +932,11 @@
     // ========== 手機玩家端 ==========
     function joinAsPlayer() {
       const name = document.getElementById('player-name-input').value.trim();
+      const tableVal = document.getElementById('player-table-select').value;
       if (!name) { alert('請先輸入您的暱稱喔！'); return; }
+      if (!tableVal) { alert('請先選擇您的桌次喔！'); return; }
       myName = name;
-      myTable = parseInt(document.getElementById('player-table-select').value, 10) || 1;
+      myTable = parseInt(tableVal, 10);
       myId = 'p_' + Math.random().toString(36).slice(2, 10);
 
       initSupabase((online) => {
