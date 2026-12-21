@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>好運秒秒來｜尾牙即時連線競賽</title>
+  <title>好運秒秒來｜尾牙桌邊連線競賽</title>
   <!-- 載入 Supabase 官方 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -13,8 +13,6 @@
       --gold-light: #fff3c4;
       --gold: #f5c956;
       --gold-deep: #c98a1c;
-      --red-card: #7a0c14;
-      --red-bright: #e11d48;
       --text: #fffaf0;
       --muted: #f3d5a5;
     }
@@ -36,7 +34,6 @@
       position: relative;
     }
 
-    /* 背景喜氣金光點綴 */
     body::before {
       content: "";
       position: fixed;
@@ -50,7 +47,6 @@
       z-index: 0;
     }
 
-    /* 飄落金粉／紙花畫布 */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -63,7 +59,6 @@
       z-index: 1;
     }
 
-    /* 頂部裝飾燈籠條 */
     .lantern-bar {
       display: flex;
       justify-content: center;
@@ -75,7 +70,6 @@
       filter: drop-shadow(0 4px 10px rgba(245, 201, 86, 0.5));
     }
 
-    /* 首頁選擇模式 */
     .center-screen {
       min-height: 100vh;
       display: flex;
@@ -166,7 +160,7 @@
 
     .seat-btn {
       padding: 18px 0;
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 900;
       border-radius: 16px;
       border: 2px solid var(--gold);
@@ -328,7 +322,7 @@
       min-height: 28px;
     }
 
-    /* 平板參賽者端（盲測隱藏秒數） */
+    /* 手機代表端（盲測不顯示秒數） */
     .pad-screen {
       min-height: 100vh;
       display: flex;
@@ -340,13 +334,13 @@
     }
 
     .pad-btn {
-      width: min(82vw, 390px);
-      height: min(82vw, 390px);
+      width: min(82vw, 360px);
+      height: min(82vw, 360px);
       border-radius: 50%;
       border: 8px solid var(--gold);
       background: radial-gradient(circle at 30% 25%, #ff4d4f, #b91c1c 62%, #6b080f);
       color: #fffdf5;
-      font-size: clamp(2.2rem, 6.5vw, 3.3rem);
+      font-size: clamp(2.2rem, 6.5vw, 3.2rem);
       font-weight: 900;
       letter-spacing: 0.12em;
       cursor: pointer;
@@ -378,6 +372,44 @@
       to { transform: scale(1.04); }
     }
 
+    /* QR Code 放大彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 2, 4, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 20px;
+    }
+
+    .qr-card {
+      background: linear-gradient(160deg, #7a0c14, #3d0408);
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      padding: 28px 34px;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 16px 0;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-box img {
+      display: block;
+      width: 240px;
+      height: 240px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -402,24 +434,24 @@
     <!-- 1. 首頁：選擇角色 -->
     <div id="view-lobby" class="center-screen">
       <div class="lantern-bar"><span>🏮</span><span>✨</span><span>🧧</span><span>✨</span><span>🏮</span></div>
-      <div class="festive-badge" style="margin-top: 14px;">尾牙晚宴・即時連線競賽</div>
+      <div class="festive-badge" style="margin-top: 14px;">尾牙晚宴・桌邊即時連線</div>
       <h1 class="title">好運秒秒來</h1>
-      <div class="subtitle">盲測精準計時・好運大獎帶回家！</div>
+      <div class="subtitle">各桌派一位代表掃碼・盲測好運帶回家！</div>
 
       <div class="btn-row">
         <button class="btn btn-gold" onclick="enterHost()">📺 大螢幕顯示端（主控台）</button>
-        <button class="btn" onclick="showSeatPicker()">📱 參賽者平板端</button>
+        <button class="btn" onclick="showSeatPicker()">📱 各桌代表進入</button>
       </div>
 
       <div id="seat-picker" class="hidden" style="margin-top: 28px;">
-        <div style="color: var(--gold-light); font-weight: 800; font-size: 1.05rem;">請選擇這台平板的座位編號：</div>
+        <div style="color: var(--gold-light); font-weight: 800; font-size: 1.08rem;">請選擇您代表的桌次：</div>
         <div class="seat-grid">
-          <button class="seat-btn" onclick="enterPad(1)">1 號</button>
-          <button class="seat-btn" onclick="enterPad(2)">2 號</button>
-          <button class="seat-btn" onclick="enterPad(3)">3 號</button>
-          <button class="seat-btn" onclick="enterPad(4)">4 號</button>
-          <button class="seat-btn" onclick="enterPad(5)">5 號</button>
-          <button class="seat-btn" onclick="enterPad(6)">6 號</button>
+          <button class="seat-btn" onclick="enterPad(1)">第 1 桌</button>
+          <button class="seat-btn" onclick="enterPad(2)">第 2 桌</button>
+          <button class="seat-btn" onclick="enterPad(3)">第 3 桌</button>
+          <button class="seat-btn" onclick="enterPad(4)">第 4 桌</button>
+          <button class="seat-btn" onclick="enterPad(5)">第 5 桌</button>
+          <button class="seat-btn" onclick="enterPad(6)">第 6 桌</button>
         </div>
       </div>
 
@@ -440,7 +472,7 @@
             <span id="host-dot" class="dot"></span>
             <span id="host-status">連線中...</span>
           </div>
-          <button class="btn btn-ghost" onclick="copyPadUrl()">📋 複製平板網址</button>
+          <button class="btn btn-gold" style="padding: 10px 20px; font-size: 0.98rem;" onclick="openQrModal()">📱 顯示 QR Code</button>
         </div>
       </div>
 
@@ -458,10 +490,10 @@
       <div id="cards-grid" class="cards-grid"></div>
     </div>
 
-    <!-- 3. 參賽者平板端（盲測不顯示任何秒數） -->
+    <!-- 3. 手機代表端（盲測不顯示任何秒數） -->
     <div id="view-pad" class="pad-screen hidden">
       <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
-        <div style="font-size: 1.45rem; font-weight: 900; color: var(--gold-light);" id="pad-seat-title">🏮 1 號參賽者</div>
+        <div style="font-size: 1.45rem; font-weight: 900; color: var(--gold-light);" id="pad-seat-title">🏮 第 1 桌</div>
         <div class="status-pill">
           <span id="pad-dot" class="dot"></span>
           <span id="pad-status">連線中...</span>
@@ -470,13 +502,29 @@
 
       <div>
         <button id="pad-btn" class="pad-btn" onclick="togglePadTimer()">開始</button>
-        <div id="pad-hint" style="margin-top: 26px; color: var(--gold-light); font-size: 1.2rem; font-weight: 700;">
+        <div id="pad-hint" style="margin-top: 26px; color: var(--gold-light); font-size: 1.18rem; font-weight: 700;">
           聽從主持人指令按下「開始」
         </div>
       </div>
 
-      <div style="color: rgba(255, 243, 196, 0.55); font-size: 0.92rem; font-weight: 600;">
-        🧧 好運秒秒來・盲測模式（本機不顯示秒數，結果請看大螢幕）
+      <div style="color: rgba(255, 243, 196, 0.58); font-size: 0.9rem; font-weight: 600;">
+        🧧 好運秒秒來・盲測模式（手機不顯示秒數，結果請看大螢幕）
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code 彈窗 -->
+  <div id="qr-modal" class="modal-backdrop hidden" onclick="closeQrModal(event)">
+    <div class="qr-card" onclick="event.stopPropagation()">
+      <div style="font-size: 1.5rem; font-weight: 900; color: var(--gold-light);">掃碼加入《好運秒秒來》</div>
+      <div style="color: var(--muted); font-size: 0.98rem; margin-top: 6px;">各桌請派 1 位代表用手機掃描，並選擇桌次</div>
+      <div class="qr-box">
+        <img id="qr-img" src="" alt="遊戲 QR Code" />
+      </div>
+      <div id="qr-url-text" style="font-size: 0.85rem; color: var(--muted); word-break: break-all; margin-bottom: 16px;"></div>
+      <div class="btn-row" style="gap: 10px;">
+        <button class="btn btn-ghost" onclick="copyPadUrl()">📋 複製網址</button>
+        <button class="btn btn-gold" style="padding: 10px 24px; font-size: 0.98rem;" onclick="document.getElementById('qr-modal').classList.add('hidden')">關閉</button>
       </div>
     </div>
   </div>
@@ -497,7 +545,6 @@
     let padState = 'idle'; // idle | running | stopped
     let padStartMs = 0;
 
-    // 6 位選手的狀態
     const players = {};
     for (let i = 1; i <= 6; i++) {
       players[i] = { state: 'idle', startMs: 0, elapsedMs: 0 };
@@ -550,6 +597,30 @@
     }
     animateConfetti();
 
+    // ---------- QR Code 視窗 ----------
+    function getGameUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function openQrModal() {
+      const url = getGameUrl();
+      document.getElementById('qr-img').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=6&data=${encodeURIComponent(url)}`;
+      document.getElementById('qr-url-text').textContent = url;
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function copyPadUrl() {
+      const url = getGameUrl();
+      navigator.clipboard.writeText(url).then(() => {
+        alert('已複製《好運秒秒來》網址：\n' + url);
+      });
+    }
+
     // ---------- Supabase 即時連線 ----------
     function isConfigured() {
       return SUPABASE_URL.startsWith('https://') &&
@@ -587,13 +658,6 @@
       document.getElementById('seat-picker').classList.remove('hidden');
     }
 
-    function copyPadUrl() {
-      const url = window.location.origin + window.location.pathname;
-      navigator.clipboard.writeText(url).then(() => {
-        alert('已複製《好運秒秒來》遊戲網址！傳給現場 6 台平板開啟並選擇 1～6 號座位即可：\n' + url);
-      });
-    }
-
     // ---------- 大螢幕主控台 ----------
     function enterHost() {
       if (!initSupabase((online) => {
@@ -614,8 +678,8 @@
       for (let i = 1; i <= 6; i++) {
         grid.innerHTML += `
           <div class="player-card" id="card-${i}">
-            <div class="card-badge" id="badge-${i}">準備中</div>
-            <div class="seat-label">🧧 ${i} 號選手</div>
+            <div class="card-badge" id="badge-${i}">等待掃碼</div>
+            <div class="seat-label">🧧 第 ${i} 桌</div>
             <div class="timer-display" id="time-${i}">0.00</div>
             <div class="diff-display" id="diff-${i}"></div>
           </div>
@@ -626,14 +690,15 @@
     function handlePlayerEvent(data) {
       const p = players[data.seat];
       if (!p) return;
-      if (data.action === 'start') {
+      if (data.action === 'join') {
+        if (p.state === 'idle') p.joined = true;
+      } else if (data.action === 'start') {
         p.state = 'running';
         p.startMs = Date.now();
         p.elapsedMs = 0;
       } else if (data.action === 'stop') {
         p.state = 'stopped';
         p.elapsedMs = data.elapsedMs;
-        // 6 位全部按完自動撒彩帶慶祝
         const allDone = Object.values(players).every((pl) => pl.state === 'stopped');
         if (allDone && !isMasked) burstConfetti(140);
       }
@@ -641,7 +706,7 @@
 
     function handleResetAll() {
       for (let i = 1; i <= 6; i++) {
-        players[i] = { state: 'idle', startMs: 0, elapsedMs: 0 };
+        players[i] = { state: 'idle', startMs: 0, elapsedMs: 0, joined: players[i].joined };
       }
       if (mySeat !== null) {
         padState = 'idle';
@@ -694,7 +759,7 @@
         card.classList.toggle('winner', !isMasked && p.state === 'stopped' && i === winnerSeat);
 
         if (p.state === 'idle') {
-          badge.textContent = '準備中';
+          badge.textContent = p.joined ? '已連線' : '等待掃碼';
           timeEl.textContent = '0.00';
           diffEl.textContent = '';
         } else if (p.state === 'running') {
@@ -714,17 +779,24 @@
       requestAnimationFrame(updateHostLoop);
     }
 
-    // ---------- 參賽者平板端 ----------
+    // ---------- 手機代表端 ----------
     function enterPad(seat) {
       mySeat = seat;
       if (!initSupabase((online) => {
         document.getElementById('pad-dot').classList.toggle('online', online);
         document.getElementById('pad-status').textContent = online ? '已連線' : '連線異常';
+        if (online && channel) {
+          channel.send({
+            type: 'broadcast',
+            event: 'player_event',
+            payload: { seat: mySeat, action: 'join' }
+          });
+        }
       })) return;
 
       document.getElementById('view-lobby').classList.add('hidden');
       document.getElementById('view-pad').classList.remove('hidden');
-      document.getElementById('pad-seat-title').textContent = `🏮 ${seat} 號參賽者`;
+      document.getElementById('pad-seat-title').textContent = `🏮 第 ${seat} 桌`;
     }
 
     function togglePadTimer() {
