@@ -89,7 +89,7 @@
     .stopwatch-icon { width: clamp(92px, 16vw, 132px); height: clamp(92px, 16vw, 132px); margin-bottom: 18px; filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25)); }
     .hero-title { font-size: clamp(2.8rem, 8.5vw, 5.2rem); font-weight: 900; letter-spacing: 0.16em; padding-left: 0.16em; margin: 0; color: #fff; text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
     .hero-en { font-size: clamp(0.75rem, 1.6vw, 0.95rem); letter-spacing: 0.42em; padding-left: 0.42em; color: rgba(230, 198, 135, 0.85); margin: 12px 0 16px; font-weight: 600; }
-    .hero-sub { color: var(--text-muted); font-size: clamp(0.95rem, 2.2vw, 1.18rem); letter-spacing: 0.22em; padding-left: 0.22em; margin-bottom: 30px; font-weight: 500; }
+    .hero-sub { color: var(--text-muted); font-size: clamp(0.95rem, 2.2vw, 1.18rem); letter-spacing: 0.22em; padding-left: 0.22em; margin-bottom: 28px; font-weight: 500; }
 
     .btn-gold-main {
       padding: 15px 46px; font-size: 1.08rem; font-weight: 800; letter-spacing: 0.14em;
@@ -108,7 +108,7 @@
     .host-entry-link:hover { color: var(--gold-1); }
 
     .drawer {
-      margin-top: 24px; padding: 24px 26px; border-radius: 18px;
+      margin-top: 8px; padding: 24px 26px; border-radius: 18px;
       background: var(--glass); border: 1px solid var(--line);
       backdrop-filter: blur(12px); max-width: 390px; width: 100%;
     }
@@ -139,7 +139,7 @@
     }
 
     /* 大螢幕主控台 */
-    .host-wrap { max-width: 1380px; margin: 0 auto; padding: 24px 30px 40px; }
+    .host-wrap { max-width: 1380px; margin: 0 auto; padding: 24px 30px 44px; }
     .host-top {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
@@ -153,10 +153,8 @@
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #f43f5e; }
     .dot.online { background: #4ade80; box-shadow: 0 0 10px #4ade80; }
 
-    /* 四個預設關卡按鈕列 */
-    .stage-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 14px; align-items: center;
-    }
+    /* 四個預設關卡 + 頒獎台按鈕列 */
+    .stage-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 14px; align-items: center; }
     .stage-btn {
       padding: 10px 18px; border-radius: 12px; font-size: 0.9rem; font-weight: 700;
       color: var(--text-muted); background: rgba(8, 22, 60, 0.7);
@@ -166,6 +164,10 @@
     .stage-btn.active {
       background: linear-gradient(180deg, #fff1c9, #e5c27a);
       color: #162244; border-color: #fff; box-shadow: 0 0 18px rgba(230, 198, 135, 0.35);
+    }
+    .stage-btn.podium-btn {
+      border-color: var(--gold-2); color: var(--gold-1);
+      background: rgba(230, 198, 135, 0.14);
     }
 
     .hud-bar {
@@ -205,7 +207,7 @@
     .player-chip.done { background: rgba(74, 222, 128, 0.18); border-color: rgba(74, 222, 128, 0.6); color: #bbf7d0; }
 
     .lb-row {
-      display: grid; grid-template-columns: 68px 1fr 120px 130px 125px;
+      display: grid; grid-template-columns: 68px 1fr 140px 130px 125px;
       align-items: center; padding: 13px 20px; margin-bottom: 10px;
       border-radius: 14px; background: rgba(5, 13, 38, 0.6);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -220,8 +222,41 @@
     }
     .lb-rank { font-family: "Cinzel", serif; font-size: 1.25rem; font-weight: 800; color: var(--gold-2); }
     .lb-name { font-size: 1.15rem; font-weight: 700; }
-    .lb-col-mid { font-family: "Cinzel", monospace; font-size: 1.1rem; color: var(--text-muted); text-align: right; }
+    .lb-col-mid { font-family: "Cinzel", monospace; font-size: 1.05rem; color: var(--text-muted); text-align: right; }
     .lb-score { font-family: "Cinzel", monospace; font-size: 1.3rem; font-weight: 800; color: var(--gold-1); text-align: right; }
+
+    /* ========== 最終頒獎台 ========== */
+    .podium-wrap {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 20px; padding: 36px 10px 20px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .podium-slot {
+      display: flex; flex-direction: column; align-items: center;
+      width: 210px; text-align: center;
+      animation: popIn 0.5s ease;
+    }
+    .podium-player {
+      margin-bottom: 12px;
+      padding: 12px 16px; border-radius: 16px;
+      background: rgba(5, 13, 38, 0.72); border: 1px solid var(--line);
+      width: 100%;
+    }
+    .podium-slot.first .podium-player {
+      border-color: var(--gold-1);
+      box-shadow: 0 0 28px rgba(230, 198, 135, 0.35);
+    }
+    .podium-pname { font-size: 1.3rem; font-weight: 900; color: #fff; }
+    .podium-ptable { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+    .podium-pscore { font-family: "Cinzel", serif; font-size: 1.25rem; font-weight: 800; color: var(--gold-1); margin-top: 6px; }
+    .podium-block {
+      width: 100%; border-radius: 16px 16px 0 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Cinzel", serif; font-size: 2.6rem; font-weight: 900;
+      color: #162244;
+    }
+    .podium-slot.first .podium-block { height: 155px; background: linear-gradient(180deg, #fff5d6, #e5c27a, #b89143); }
+    .podium-slot.second .podium-block { height: 115px; background: linear-gradient(180deg, #f1f5f9, #cbd5e1, #94a3b8); }
+    .podium-slot.third .podium-block { height: 88px; background: linear-gradient(180deg, #fed7aa, #d99b66, #a46434); }
 
     /* 手機玩家端 */
     .pad-wrap {
@@ -285,7 +320,7 @@
   </div>
 
   <div class="app-layer">
-    <!-- 1. 首頁大廳 -->
+    <!-- 1. 首頁大廳（點選加入挑戰後，原本按鈕自動隱藏） -->
     <section id="view-lobby" class="lobby">
       <div class="kicker">2027 YEAR-END GALA</div>
       <svg class="stopwatch-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -302,7 +337,7 @@
       <div class="hero-en">THE TIME CHALLENGE</div>
       <div class="hero-sub">掌握每一秒，好運一整年！</div>
 
-      <button class="btn-gold-main" onclick="document.getElementById('join-drawer').classList.remove('hidden')">加入挑戰</button>
+      <button id="btn-open-join" class="btn-gold-main" onclick="openJoinDrawer()">加入挑戰</button>
 
       <div id="join-drawer" class="drawer hidden">
         <div style="color: var(--gold-1); font-weight: 700; letter-spacing: 0.08em;">輸入暱稱與桌次</div>
@@ -335,55 +370,68 @@
         </div>
       </header>
 
-      <!-- 一鍵切換 4 個預設關卡與秒數 -->
+      <!-- 關卡切換 + 最終頒獎台按鈕 -->
       <div class="stage-bar">
         <button class="stage-btn active" id="st-warmup" onclick="selectStage('warmup')">團體暖身賽（12s）</button>
         <button class="stage-btn" id="st-r1" onclick="selectStage('r1')">個人第 1 回合（6s）</button>
         <button class="stage-btn" id="st-r2" onclick="selectStage('r2')">個人第 2 回合（23.67s）</button>
         <button class="stage-btn" id="st-r3" onclick="selectStage('r3')">個人第 3 回合（8.88s）</button>
+        <button class="stage-btn podium-btn" id="st-podium" onclick="showPodium()">🏆 最終頒獎台</button>
       </div>
 
-      <div class="hud-bar">
-        <div class="target-display">
-          <div>
-            <div class="target-label">TARGET SECONDS</div>
-            <div style="font-size: 0.88rem; color: #fff; font-weight: 700;" id="round-label">團體暖身賽（11～13s 成功）</div>
+      <div id="host-controls">
+        <div class="hud-bar">
+          <div class="target-display">
+            <div>
+              <div class="target-label">TARGET SECONDS</div>
+              <div style="font-size: 0.88rem; color: #fff; font-weight: 700;" id="round-label">團體暖身賽（11～13s 成功）</div>
+            </div>
+            <input id="target-sec" class="target-input" type="number" step="0.01" min="1" value="12" />
+            <span style="font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--gold-2); font-weight: 800;">SEC</span>
           </div>
-          <input id="target-sec" class="target-input" type="number" step="0.01" min="1" value="12" />
-          <span style="font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--gold-2); font-weight: 800;">SEC</span>
-        </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <button class="btn btn-primary" onclick="hostStartCountdown()">開始倒數 3-2-1-GO</button>
-          <button class="btn btn-sm" onclick="hostRevealRound()">揭曉本回合分數</button>
-          <button class="btn btn-sm" onclick="hostResetAll()">全部歸零</button>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">PLAYERS JOINED</div>
-          <div class="stat-val" id="stat-joined">0 人</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">LOCKED IN</div>
-          <div class="stat-val" id="stat-locked">0 人</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">ROUND STATUS</div>
-          <div class="stat-val" id="stat-phase" style="font-size: 1.45rem;">等待開始</div>
-        </div>
-      </div>
-
-      <div class="panel-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-          <h2 class="panel-title" id="panel-title">已加入大廳的玩家</h2>
-          <div id="lb-tabs" class="hidden" style="display: flex; gap: 8px;">
-            <button class="btn btn-sm active" id="tab-total" onclick="setLbTab('total')">累積積分前 5 名</button>
-            <button class="btn btn-sm" id="tab-round" onclick="setLbTab('round')">本回合前 5 名</button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <button class="btn btn-primary" onclick="hostStartCountdown()">開始倒數 3-2-1-GO</button>
+            <button class="btn btn-sm" onclick="hostRevealRound()">揭曉本回合分數</button>
+            <button class="btn btn-sm" onclick="hostResetAll()">全部歸零</button>
           </div>
         </div>
-        <div id="panel-body"></div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">PLAYERS JOINED</div>
+            <div class="stat-val" id="stat-joined">0 人</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">LOCKED IN</div>
+            <div class="stat-val" id="stat-locked">0 人</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ROUND STATUS</div>
+            <div class="stat-val" id="stat-phase" style="font-size: 1.45rem;">等待開始</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+            <h2 class="panel-title" id="panel-title">已加入大廳的玩家</h2>
+            <div id="lb-tabs" class="hidden" style="display: flex; gap: 8px;">
+              <button class="btn btn-sm active" id="tab-total" onclick="setLbTab('total')">累積積分前 5 名</button>
+              <button class="btn btn-sm" id="tab-round" onclick="setLbTab('round')">本回合前 5 名</button>
+            </div>
+          </div>
+          <div id="panel-body"></div>
+        </div>
+      </div>
+
+      <!-- 最終頒獎台與完整排名區塊 -->
+      <div id="podium-section" class="panel-card hidden">
+        <h2 class="panel-title" style="text-align: center; font-size: 1.8rem; margin-bottom: 6px;">最終頒獎典禮・總積分排行榜</h2>
+        <div style="text-align: center; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 12px;">
+          三回合累積最高 3,000 分・同分以第三回合誤差較小者優先
+        </div>
+        <div id="podium-stage" class="podium-wrap"></div>
+        <div id="podium-rest"></div>
       </div>
     </section>
 
@@ -430,7 +478,6 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_SorLpVpql2DaP7JdZ6bPNQ_OVHMSw5Y';
     const CHANNEL_NAME = 'good-luck-kahoot-2027';
 
-    // 依新規則預設 4 個關卡秒數
     const STAGES = {
       warmup: { label: '團體暖身賽（目標 ±1s 內成功）', target: 12, mode: 'warmup', roundIdx: 0 },
       r1:     { label: '個人爭霸賽・第 1 回合',       target: 6,     mode: 'personal', roundIdx: 1 },
@@ -460,8 +507,6 @@
     let phase = 'lobby';
     let lbTab = 'total';
     let roundTarget = 12;
-
-    // 玩家資料：id -> { name, table, totalScore, r3AbsDiff, roundMs, roundScore, roundDiff, locked, timeout }
     let players = {};
 
     let myId = null;
@@ -469,6 +514,12 @@
     let myTable = 1;
     let myState = 'waiting';
     let myStartMs = 0;
+
+    // 點擊「加入挑戰」後隱藏該按鈕，只顯示輸入表單
+    function openJoinDrawer() {
+      document.getElementById('btn-open-join').classList.add('hidden');
+      document.getElementById('join-drawer').classList.remove('hidden');
+    }
 
     // 彩帶特效
     const canvas = document.getElementById('confetti-canvas');
@@ -510,11 +561,17 @@
     }
     function closeQrModal() { document.getElementById('qr-modal').classList.add('hidden'); }
 
-    // 誤差計分：滿分 1000，每差 0.01 秒扣 2 分；誤差 >= 5 秒為 0 分
     function calcScore(sec, target) {
       const diff = Math.abs(sec - target);
       if (diff >= 5) return 0;
       return Math.max(0, Math.round(1000 - diff * 200));
+    }
+
+    function getSortedPersonalList() {
+      return Object.values(players).sort((a, b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.r3AbsDiff - b.r3AbsDiff;
+      });
     }
 
     function initSupabase(onReady) {
@@ -525,7 +582,6 @@
         .on('broadcast', { event: 'lock' }, ({ payload }) => onPlayerLock(payload))
         .on('broadcast', { event: 'countdown' }, ({ payload }) => runCountdown(payload.target, payload.startAt, payload.stageKey))
         .on('broadcast', { event: 'reveal' }, ({ payload }) => onReveal(payload))
-        .on('broadcast', { event: 'stage_change' }, ({ payload }) => { if (isHost) { currentStageKey = payload.stageKey; renderHost(); } })
         .on('broadcast', { event: 'reset_all' }, () => onResetAll())
         .subscribe((status) => { if (onReady) onReady(status === 'SUBSCRIBED'); });
     }
@@ -546,12 +602,68 @@
       const st = STAGES[key];
       document.querySelectorAll('.stage-btn').forEach((b) => b.classList.remove('active'));
       document.getElementById('st-' + key).classList.add('active');
+      document.getElementById('host-controls').classList.remove('hidden');
+      document.getElementById('podium-section').classList.add('hidden');
       document.getElementById('round-label').textContent = st.label;
       document.getElementById('target-sec').value = st.target;
       roundTarget = st.target;
       phase = 'lobby';
       Object.values(players).forEach((p) => { p.locked = false; p.timeout = false; p.roundMs = 0; p.roundScore = 0; p.roundDiff = 0; });
       renderHost();
+    }
+
+    // 顯示最終頒獎台＋完整排名
+    function showPodium() {
+      document.querySelectorAll('.stage-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById('st-podium').classList.add('active');
+      document.getElementById('host-controls').classList.add('hidden');
+      document.getElementById('podium-section').classList.remove('hidden');
+
+      const sorted = getSortedPersonalList();
+      const stageEl = document.getElementById('podium-stage');
+      const restEl = document.getElementById('podium-rest');
+
+      if (sorted.length === 0) {
+        stageEl.innerHTML = `<div style="color:var(--text-muted);padding:30px 0;">尚無玩家資料</div>`;
+        restEl.innerHTML = '';
+        return;
+      }
+
+      const p1 = sorted[0];
+      const p2 = sorted[1];
+      const p3 = sorted[2];
+
+      const makeSlot = (p, cls, rank) => p ? `
+        <div class="podium-slot ${cls}">
+          <div class="podium-player">
+            <div class="podium-pname">${p.name}</div>
+            <div class="podium-ptable">第 ${p.table} 桌</div>
+            <div class="podium-pscore">${p.totalScore} 分</div>
+          </div>
+          <div class="podium-block">${rank}</div>
+        </div>
+      ` : '';
+
+      stageEl.innerHTML = makeSlot(p2, 'second', 2) + makeSlot(p1, 'first', 1) + makeSlot(p3, 'third', 3);
+
+      // 第 4 名起顯示完整排名
+      const rest = sorted.slice(3);
+      if (rest.length > 0) {
+        restEl.innerHTML = `<div style="font-weight:700;color:var(--gold-2);margin:14px 0 10px;letter-spacing:0.08em;">其他參賽者排名</div>` +
+          rest.map((p, i) => `
+            <div class="lb-row">
+              <div class="lb-rank">#${i + 4}</div>
+              <div class="lb-name">${p.name}（${p.table}桌）</div>
+              <div class="lb-col-mid">${p.r3AbsDiff < Infinity ? 'R3誤差 ±' + p.r3AbsDiff.toFixed(2) + 's' : '--'}</div>
+              <div class="lb-col-mid"></div>
+              <div class="lb-score">${p.totalScore} 分</div>
+            </div>
+          `).join('');
+      } else {
+        restEl.innerHTML = '';
+      }
+
+      burstConfetti(180);
     }
 
     function setLbTab(tab) {
@@ -674,7 +786,6 @@
             document.getElementById('pad-hint').textContent = `目標 ${target} 秒・覺得到了立刻按！`;
             document.getElementById('pad-score-box').classList.add('hidden');
 
-            // 逾時保護：目標秒數 + 10 秒自動以 0 分鎖定
             timeoutTimer = setTimeout(() => {
               if (myState === 'running') {
                 myState = 'locked';
@@ -764,12 +875,14 @@
         title.textContent = `團體暖身賽：各桌成功率排行（目標 ${roundTarget}±1 秒）`;
         const tableStats = {};
         list.forEach((p) => {
-          if (!tableStats[p.table]) tableStats[p.table] = { total: 0, success: 0, sumAbs: 0, locked: 0 };
+          if (!tableStats[p.table]) tableStats[p.table] = { total: 0, success: 0, sumAbs: 0, sumSec: 0, valid: 0 };
           if (p.locked) {
             tableStats[p.table].total++;
-            tableStats[p.table].locked++;
             if (!p.timeout) {
+              const sec = p.roundMs / 1000;
               const absD = Math.abs(p.roundDiff);
+              tableStats[p.table].sumSec += sec;
+              tableStats[p.table].valid++;
               tableStats[p.table].sumAbs += absD;
               if (absD <= 1.0001) tableStats[p.table].success++;
             } else {
@@ -784,6 +897,7 @@
             rate: (s.success / s.total) * 100,
             success: s.success,
             total: s.total,
+            avgSec: s.valid > 0 ? s.sumSec / s.valid : 0,
             avgAbs: s.sumAbs / s.total
           }))
           .sort((a, b) => (b.rate !== a.rate) ? b.rate - a.rate : a.avgAbs - b.avgAbs);
@@ -795,8 +909,8 @@
             <div class="lb-row ${idx === 0 ? 'rank-1' : ''}">
               <div class="lb-rank">#${idx + 1}</div>
               <div class="lb-name">第 ${r.table} 桌（${r.success}/${r.total} 成功）</div>
+              <div class="lb-col-mid">平均 ${r.avgSec.toFixed(2)}s</div>
               <div class="lb-col-mid">誤差 ±${r.avgAbs.toFixed(2)}s</div>
-              <div class="lb-col-mid">${idx === 0 ? '好運桌' : ''}</div>
               <div class="lb-score">${r.rate.toFixed(1)}%</div>
             </div>
           `).join('');
@@ -804,17 +918,16 @@
       } else {
         tabs.classList.remove('hidden');
         title.textContent = lbTab === 'total' ? '個人爭霸賽・累積積分前 5 名' : `${st.label}・前 5 名`;
-        const sorted = [...list].sort((a, b) => {
-          if (lbTab === 'round') return b.roundScore - a.roundScore;
-          if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-          return a.r3AbsDiff - b.r3AbsDiff; // 同分以第三回合誤差小者優先
-        }).slice(0, 5);
+        const sorted = (lbTab === 'round'
+          ? [...list].sort((a, b) => b.roundScore - a.roundScore)
+          : getSortedPersonalList()
+        ).slice(0, 5);
 
         body.innerHTML = sorted.map((p, idx) => `
           <div class="lb-row ${idx === 0 ? 'rank-1' : ''}">
             <div class="lb-rank">#${idx + 1}</div>
             <div class="lb-name">${p.name}（${p.table}桌）</div>
-            <div class="lb-col-mid">${p.locked && !p.timeout ? (p.roundMs / 1000).toFixed(2) + 's' : '--'}</div>
+            <div class="lb-col-mid">${p.locked && !p.timeout ? '按下 ' + (p.roundMs / 1000).toFixed(2) + 's' : '--'}</div>
             <div class="lb-col-mid">${p.locked && !p.timeout ? (p.roundDiff >= 0 ? '+' : '') + p.roundDiff.toFixed(2) + 's' : '0分/逾時'}</div>
             <div class="lb-score">${lbTab === 'round' ? p.roundScore : p.totalScore} 分</div>
           </div>
