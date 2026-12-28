@@ -146,6 +146,10 @@
       cursor: pointer; z-index: 10; transition: color 0.2s ease;
     }
     .host-entry-link:hover { color: var(--gold-1); }
+    /* 手機端不顯示「主持人主控台」入口，避免玩家誤入後台 */
+    @media (max-width: 900px), (pointer: coarse) {
+      .host-entry-link { display: none !important; }
+    }
 
     .drawer {
       margin-top: 8px; padding: 24px 26px; border-radius: 18px;
@@ -603,7 +607,7 @@
         <div style="text-align: center; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 12px;">
           三回合累積最高 3,000 分・同分以第三回合誤差較小者優先
         </div>
-        <div id="podium-stage"></div>
+        <div id="podium-stage" class="podium-wrap"></div>
         <div id="podium-rest"></div>
       </div>
     </section>
@@ -762,13 +766,22 @@
       document.getElementById('join-drawer').classList.remove('hidden');
     }
 
-    // 彩帶特效
+    // 彩帶特效（以真實時間計算位移，不再逐幀衰減速度，避免彩帶卡在半空不掉落）
     const canvas = document.getElementById('confetti-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
+    let confettiRunning = false;
+    let confettiLast = 0;
+    let confettiStopAt = 0;
+    const CONFETTI_LIFE_MS = 6000; // 彩帶最長存活 6 秒，時間到必定清空
     function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
+    function clearConfetti() {
+      particles = [];
+      confettiRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
     function burstConfetti(count = 100) {
       const colors = ['#fff4d4', '#e9c987', '#ffffff', '#60a5fa', '#93c5fd'];
       for (let i = 0; i < count; i++) {
@@ -776,23 +789,35 @@
           x: Math.random() * canvas.width, y: -16 - Math.random() * 90,
           w: 4 + Math.random() * 6, h: 6 + Math.random() * 8,
           color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 2.6, vy: 2.2 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 1.2, vy: 3 + Math.random() * 4.5,
           rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.14
         });
       }
+      confettiStopAt = performance.now() + CONFETTI_LIFE_MS;
+      if (!confettiRunning) {
+        confettiRunning = true;
+        confettiLast = performance.now();
+        requestAnimationFrame(animateConfetti);
+      }
     }
-    (function animateConfetti() {
+    function animateConfetti(now) {
+      if (!confettiRunning) return;
+      const dt = Math.min((now - confettiLast) / 16.67, 4); // 以 60fps 為基準，最多補 4 幀
+      confettiLast = now;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles = particles.filter((p) => p.y < canvas.height + 30);
+      if (now > confettiStopAt) { clearConfetti(); return; }
+      particles = particles.filter((p) => p.y < canvas.height + 40);
+      if (particles.length === 0) { clearConfetti(); return; }
       for (const p of particles) {
-        p.vx *= 0.995; p.vy *= 0.995;
-        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vrot * dt;
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
         ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       }
       requestAnimationFrame(animateConfetti);
-    })();
+    }
+    // 分頁切到背景時直接清空，回來不會看到彩帶停在半空
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearConfetti(); });
 
     function getGameUrl() { return window.location.origin + window.location.pathname; }
 
@@ -893,7 +918,16 @@
         });
     }
 
+    function isPhoneDevice() {
+      return window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
+    }
+
     function enterHost() {
+      // 主控台只給主持人用電腦操作；手機等觸控裝置一律擋下，除非網址帶 #host
+      if (isPhoneDevice() && location.hash !== '#host') {
+        alert('主控台僅限主持人使用電腦開啟。\n若您是主持人，請在網址最後加上 #host 再進入。');
+        return;
+      }
       isHost = true;
       loadHostState();
       syncStageUI();
@@ -919,6 +953,7 @@
     function selectStage(key) {
       if (phase === 'countdown') return; // 倒數進行中不允許切換，避免與玩家端不同步
       currentStageKey = key;
+      roundTarget = STAGES[key].target; // 切換關卡時同步更新目標秒數（原本沿用上一關的秒數）
       syncStageUI();
       document.getElementById('host-controls').classList.remove('hidden');
       document.getElementById('podium-section').classList.add('hidden');
@@ -957,7 +992,9 @@
         '</div>'
       ) : '';
 
-      stageEl.innerHTML = makeSlot(p2, 'second', 2) + makeSlot(p1, 'first', 1) + makeSlot(p3, 'third', 3);
+      // 固定三個位置：第二名在左、第一名置中、第三名在右；人數不足時用空白佔位，確保冠軍永遠居中
+      const blankSlot = '<div class="podium-slot" aria-hidden="true"></div>';
+      stageEl.innerHTML = (p2 ? makeSlot(p2, 'second', 2) : blankSlot) + makeSlot(p1, 'first', 1) + (p3 ? makeSlot(p3, 'third', 3) : blankSlot);
 
       const rest = sorted.slice(3);
       if (rest.length > 0) {
@@ -1068,6 +1105,11 @@
       const numEl = document.getElementById('countdown-num');
       const subEl = document.getElementById('countdown-sub');
       overlay.classList.remove('hidden');
+      if (!isHost) {
+        const hintEl = document.getElementById('pad-hint');
+        hintEl.classList.remove('hidden');
+        hintEl.textContent = '抬頭看大螢幕，準備倒數開始！';
+      }
 
       const stepMs = 900;
       const syncStart = startAt || Date.now();
@@ -1110,7 +1152,9 @@
             const btn = document.getElementById('pad-btn');
             btn.className = 'pad-btn is-running';
             btn.textContent = '停止';
-            document.getElementById('pad-hint').textContent = '目標 ' + target + ' 秒・覺得到了立刻按！';
+            const hintRun = document.getElementById('pad-hint');
+            hintRun.classList.remove('hidden');
+            hintRun.textContent = '目標 ' + target + ' 秒・覺得到了立刻按！';
             document.getElementById('pad-score-box').classList.add('hidden');
 
             timeoutTimer = setTimeout(() => {
@@ -1138,6 +1182,7 @@
         burstConfetti(140);
         renderHost();
       } else if (myId && payload.results[myId]) {
+        document.getElementById('pad-hint').classList.add('hidden'); // 按下後下方不再顯示提示文字
         const r = payload.results[myId];
         const box = document.getElementById('pad-score-box');
         if (r.timeout) {
@@ -1149,7 +1194,6 @@
           box.textContent = '本回合 ' + r.sec.toFixed(2) + 's・得分 ' + r.score + ' 分（累積 ' + r.total + ' 分）';
         }
         box.classList.remove('hidden');
-        document.getElementById('pad-hint').textContent = '成績已揭曉！請看大螢幕排名';
       }
     }
 
@@ -1161,7 +1205,9 @@
       const btn = document.getElementById('pad-btn');
       btn.className = 'pad-btn is-waiting';
       btn.textContent = '等待倒數';
-      document.getElementById('pad-hint').textContent = '主持人已重設本回合，等待重新開始！';
+      const hintReset = document.getElementById('pad-hint');
+      hintReset.classList.remove('hidden');
+      hintReset.textContent = '主持人已重設本回合，等待重新開始！';
       document.getElementById('pad-score-box').classList.add('hidden');
     }
 
@@ -1184,7 +1230,9 @@
         const btn = document.getElementById('pad-btn');
         btn.className = 'pad-btn is-waiting';
         btn.textContent = '等待倒數';
-        document.getElementById('pad-hint').textContent = '已歸零，等待主持人開始！';
+        const hintAll = document.getElementById('pad-hint');
+        hintAll.classList.remove('hidden');
+        hintAll.textContent = '已歸零，等待主持人開始！';
         document.getElementById('pad-score-box').classList.add('hidden');
       }
     }
@@ -1347,7 +1395,7 @@
       const btn = document.getElementById('pad-btn');
       btn.className = 'pad-btn is-waiting';
       btn.textContent = '已鎖定';
-      document.getElementById('pad-hint').textContent = '成績已送出！抬頭等大螢幕揭曉';
+      document.getElementById('pad-hint').classList.add('hidden'); // 按下後下方不再顯示文字
       if (channel) channel.send({ type: 'broadcast', event: 'lock', payload: { id: myId, name: myName, table: myTable, elapsedMs: elapsedMs, timeout: false } });
     }
 
