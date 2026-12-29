@@ -552,10 +552,10 @@
       </header>
 
       <div class="stage-bar">
-        <button class="stage-btn active" id="st-warmup" onclick="selectStage('warmup')">暖身賽（12s）</button>
-        <button class="stage-btn" id="st-r1" onclick="selectStage('r1')">第 1 回合（6s）</button>
-        <button class="stage-btn" id="st-r2" onclick="selectStage('r2')">第 2 回合（23.67s）</button>
-        <button class="stage-btn" id="st-r3" onclick="selectStage('r3')">第 3 回合（8.88s）</button>
+        <button class="stage-btn active" id="st-warmup" onclick="selectStage('warmup')">暖身賽（6s）</button>
+        <button class="stage-btn" id="st-r1" onclick="selectStage('r1')">第 1 回合（20.27s）</button>
+        <button class="stage-btn" id="st-r2" onclick="selectStage('r2')">第 2 回合（35.66s）</button>
+        <button class="stage-btn" id="st-r3" onclick="selectStage('r3')">第 3 回合（58.88s）</button>
         <button class="stage-btn podium-btn" id="st-podium" onclick="showPodium()">🏆 最終頒獎台</button>
       </div>
 
@@ -564,9 +564,9 @@
           <div class="target-display">
             <div>
               <div class="target-label">TARGET SECONDS</div>
-              <div style="font-size: 0.88rem; color: #fff; font-weight: 700;" id="round-label">暖身賽（目標 12 秒 ±1 秒內成功）</div>
+              <div style="font-size: 0.88rem; color: #fff; font-weight: 700;" id="round-label">暖身賽（目標 ±1 秒內成功）</div>
             </div>
-            <input id="target-sec" class="target-input" type="number" step="0.01" min="1" value="12" />
+            <input id="target-sec" class="target-input" type="number" step="0.01" min="1" value="6" />
             <span style="font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--gold-2); font-weight: 800;">SEC</span>
           </div>
 
@@ -660,10 +660,10 @@
 
     const STAGE_ORDER = ['warmup', 'r1', 'r2', 'r3'];
     const STAGES = {
-      warmup: { label: '暖身賽（目標 ±1 秒內成功）', short: '暖身賽',   target: 12,    mode: 'warmup', roundIdx: 0 },
-      r1:     { label: '爭霸賽・第 1 回合',          short: '第 1 回合', target: 6,     mode: 'round',  roundIdx: 1 },
-      r2:     { label: '爭霸賽・第 2 回合',          short: '第 2 回合', target: 23.67, mode: 'round',  roundIdx: 2 },
-      r3:     { label: '爭霸賽・第 3 回合',          short: '第 3 回合', target: 8.88,  mode: 'round',  roundIdx: 3 }
+      warmup: { label: '暖身賽（目標 ±1 秒內成功）', short: '暖身賽',   target: 6,     mode: 'warmup', roundIdx: 0 },
+      r1:     { label: '爭霸賽・第 1 回合',          short: '第 1 回合', target: 20.27, mode: 'round',  roundIdx: 1 },
+      r2:     { label: '爭霸賽・第 2 回合',          short: '第 2 回合', target: 35.66, mode: 'round',  roundIdx: 2 },
+      r3:     { label: '爭霸賽・第 3 回合',          short: '第 3 回合', target: 58.88, mode: 'round',  roundIdx: 3 }
     };
 
     const SS_PLAYER = 'gl_player_2027';
@@ -693,7 +693,7 @@
 
     let currentStageKey = 'warmup';
     let phase = 'lobby';
-    let roundTarget = 12;
+    let roundTarget = 6;
     let players = {};
 
     let myId = null;
@@ -756,7 +756,7 @@
           });
         }
         if (s && s.currentStageKey && STAGES[s.currentStageKey]) currentStageKey = s.currentStageKey;
-        if (s && typeof s.roundTarget === 'number') roundTarget = s.roundTarget;
+        roundTarget = STAGES[currentStageKey].target;
         phase = (s && s.phase === 'revealed') ? 'revealed' : 'lobby';
       } catch (e) { /* ignore */ }
     }
